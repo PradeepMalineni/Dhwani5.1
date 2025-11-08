@@ -1,0 +1,23 @@
+numpy
+opencv-python
+mediapipe
+torch
+torchaudio
+transformers
+librosa
+soundfile
+coqpit>=0.6.0 ; extra == "tts"
+TTS>=0.22.0 ; extra == "tts"
+fastapi
+uvicorn
+python-multipart
+pyyaml
+tqdm
+click
+# Real-time dependencies
+grpcio>=1.50.0
+grpcio-tools>=1.50.0
+websockets>=11.0
+sounddevice>=0.4.6
+protobuf>=4.21.0
+

@@ -1,0 +1,55 @@
+# Default configuration for Dhwani 5.1 sign-to-speech pipeline
+
+project:
+  cache_dir: "data/cache"
+  outputs_dir: "outputs"
+
+extraction:
+  model_complexity: 2
+  enable_segmentation: true
+  refine_face_landmarks: true
+  ensure_even_length: true
+
+segmentation:
+  window_size: 90          # frames (≈3 seconds @ 30 fps)
+  stride: 45               # frames overlap
+  min_active_frames: 20
+  activity_threshold: 0.05 # mean hand velocity threshold to keep a window
+
+recognition:
+  checkpoint: "models/sign_recognizer/best_model.pth"
+  label_map: "models/sign_recognizer/label_map.json"
+  batch_size: 32
+  device: "auto"           # "auto", "cuda", or "cpu"
+  top_k: 5
+
+aggregation:
+  smoothing: "confidence_vote"
+  min_confidence: 0.4
+  merge_gap_seconds: 0.6
+  min_segment_length_seconds: 0.8
+
+gloss_to_text:
+  dictionary_path: "configs/gloss_dictionary.json"
+  filler_tokens:
+    - "PAUSE"
+    - "UNKNOWN"
+  sentence_templates:
+    default: "{content}."
+
+tts:
+  provider: "coqui"
+  voice: "tts_models/en/ljspeech/tacotron2-DDC"
+  sample_rate: 16000
+  chunk_size: 2048
+  fallback_provider: "dummy"
+
+outputs:
+  audio_filename: "speech.wav"
+  transcript_json: "transcript.json"
+  transcript_txt: "transcript.txt"
+
+logging:
+  level: "INFO"
+  progress_updates: true
+

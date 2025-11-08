@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package dhwani.realtime;
+
+// Real-time sign-to-speech streaming service
+service RealtimeSignToSpeech {
+  // Bidirectional streaming: client sends video frames, server returns audio chunks
+  rpc StreamSignToSpeech(stream VideoFrame) returns (stream AudioChunk);
+  
+  // Get service status
+  rpc GetStatus(Empty) returns (ServiceStatus);
+  
+  // Reset pipeline state
+  rpc Reset(Empty) returns (ResetResponse);
+}
+
+// Video frame message
+message VideoFrame {
+  bytes frame_data = 1;        // JPEG or raw bytes
+  int64 timestamp_ns = 2;      // Nanosecond timestamp
+  int32 width = 3;
+  int32 height = 4;
+  string encoding = 5;         // "jpeg", "png", "raw"
+}
+
+// Audio chunk message
+message AudioChunk {
+  bytes audio_data = 1;        // PCM audio bytes
+  int32 sample_rate = 2;       // e.g., 16000
+  int32 channels = 3;          // 1 = mono, 2 = stereo
+  string text = 4;             // Recognized text
+  float confidence = 5;         // Overall confidence
+  int64 timestamp_ns = 6;      // When this chunk was generated
+  bool is_final = 7;           // True if this completes a sentence
+}
+
+// Empty message
+message Empty {}
+
+// Service status
+message ServiceStatus {
+  bool is_ready = 1;
+  string model_version = 2;
+  int32 frames_processed = 3;
+  float avg_latency_ms = 4;
+  string error_message = 5;
+}
+
+// Reset response
+message ResetResponse {
+  bool success = 1;
+  string message = 2;
+}
+

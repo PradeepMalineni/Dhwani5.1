@@ -1,0 +1,68 @@
+# Real-time sign-to-speech configuration
+
+project:
+  cache_dir: "data/cache"
+  outputs_dir: "outputs"
+
+# Recognition model configuration
+recognition:
+  checkpoint: "best_model.pth"  # Path to trained model
+  label_map: "data/label_map.json"
+  batch_size: 1  # Real-time uses batch_size=1
+  device: "auto"  # "auto", "cuda", "cpu", "mps"
+  top_k: 5
+
+# Gloss to text conversion
+gloss_to_text:
+  dictionary_path: "configs/gloss_dictionary.json"
+  filler_tokens:
+    - "PAUSE"
+    - "UNKNOWN"
+  sentence_templates:
+    default: "{content}."
+
+# Text-to-speech configuration
+tts:
+  provider: "coqui"
+  voice: "tts_models/en/ljspeech/tacotron2-DDC"
+  sample_rate: 16000
+  fallback_provider: "dummy"
+
+# Real-time pipeline configuration
+realtime:
+  # Frame buffer settings
+  window_size: 60      # frames (2 seconds @ 30fps)
+  stride: 15           # frames between predictions (0.5 seconds)
+  min_frames: 20       # minimum frames before first prediction
+  
+  # Recognition thresholds
+  confidence_threshold: 0.4
+  min_segment_length: 0.8  # seconds
+  
+  # Sentence detection
+  sentence_detection:
+    pause_threshold: 0.8      # seconds of pause to detect sentence boundary
+    min_sentence_length: 2    # minimum signs per sentence
+    activity_threshold: 0.05   # minimum hand movement
+  
+  # Aggregation settings
+  aggregation:
+    merge_gap_seconds: 0.3
+    min_segment_length_seconds: 0.8
+
+# gRPC server configuration
+grpc:
+  port: 50051
+  max_workers: 10
+  max_message_length: 4194304  # 4MB
+
+# WebSocket server configuration
+websocket:
+  host: "localhost"
+  port: 8765
+
+# Logging
+logging:
+  level: "INFO"
+  progress_updates: true
+
